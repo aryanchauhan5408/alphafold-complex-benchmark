@@ -23,6 +23,18 @@ Across every subunit measured, confidence tracked accuracy in the same direction
 
 In this benchmark nothing above a minimum inter-chain PAE of roughly 10 Å was placed correctly, and nothing below 4 Å was placed wrongly. The metrics are usable as a filter.
 
+The two PAE matrices below are the result in one picture. Dark green is a confident relative placement, pale is an uncertain one.
+
+| BRISC core alone | BRISC with SHMT2 and BRCC45 |
+| --- | --- |
+| ![PAE matrix, BRISC core](brisc_fig5_pae_job2.png) | ![PAE matrix, full assembly](brisc_fig4_pae_job4.png) |
+
+On the left every chain is confidently placed relative to every other. On the right the matrix splits into two confident islands that do not communicate: the BRISC core with BRCC45 in one, the SHMT2 homodimer in the other, with everything between them at 25 to 30 Å.
+
+The structures agree. Grey is the deposited BRISC core, green the experimental SHMT2 dimer, red the modelled one, after superposing on BRCC36 alone.
+
+![Experimental and modelled SHMT2](brisc_fig2_shmt2_misplaced.png)
+
 ---
 
 ## Method
@@ -87,6 +99,10 @@ Four predictions were run, adding one component at a time, so that any loss of a
 Controls against the non-partner copy: Abraxas 2 59.1–59.6 Å, BRCC45 103.4 Å, SHMT2 39.9 Å.
 
 Jobs 1 and 2 are nearly identical, so doubling the stoichiometry neither helps nor harms. Whatever degrades in jobs 3 and 4 is caused by what was added, not by the assembly getting larger.
+
+The core itself is reproduced closely. Model in blue and gold, 6R8F in grey:
+
+![BRISC dimer superposition](brisc_fig1_dimer.png)
 
 ### The SHMT2 interface is wrong in kind, not in degree
 
