@@ -206,3 +206,11 @@ Chain identities differ between the model and the reference and must be checked 
 - Meng E.C. et al. *UCSF ChimeraX: Tools for structure building and analysis.* Protein Science, 2023.
 
 All structures, sequences and software used here are publicly available. No unpublished or laboratory-generated data appears in this repository.
+
+---
+
+## Use and citation
+
+The analysis, measurements, figures and written content in this repository are my own work. The underlying structures, sequences and predictions are public and freely available from the sources listed above.
+
+No open licence is granted. If you would like to use or build on the analysis, please get in touch first and cite this repository.
