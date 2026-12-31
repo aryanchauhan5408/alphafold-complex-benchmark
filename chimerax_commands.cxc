@@ -1,0 +1,147 @@
+# Commands used in this benchmark. UCSF ChimeraX 1.13.
+# Replace <path> with the folder of the downloaded AlphaFold job.
+# Always run "info chains" on both structures before measuring anything:
+# chain letters differ between the reference and the model.
+
+# ---------------------------------------------------------------
+# CASE 1 — USP7 + ubiquitin against 1NBF
+# 1NBF: A, B, E = USP7 catalytic domain; C, D = ubiquitin aldehyde
+# model: A = USP7; B = ubiquitin
+# ---------------------------------------------------------------
+
+open 1nbf
+info chains
+hide atoms; show cartoons
+hide #1/B,D,E cartoons
+color #1/A cornflowerblue; color #1/C goldenrod
+show #1/A:223,464,481 atoms
+style #1/A:223,464,481 stick
+color #1/A:223,464,481 red
+
+open <path>/fold_2026_12_29_20_17_model_0.cif
+hide #2 atoms; show #2 cartoons
+matchmaker #2/A to #1/A
+
+# partner test and control
+rmsd #2/B@CA to #1/D@CA      # correct partner
+rmsd #2/B@CA to #1/C@CA      # control
+
+lighting soft; graphics silhouettes true; set bgColor white
+show #1/A,D cartoons; hide #1/B,C,E cartoons
+color #1 gray; color bfactor #2 palette alphafold
+view
+save ~/Desktop/fig1_global_superposition.png width 2000 supersample 3
+
+view #2/B:70-76
+zoom 0.6
+save ~/Desktop/fig2_interface.png width 2000 supersample 3
+
+hide #1 models; view
+save ~/Desktop/fig3_plddt.png width 2000 supersample 3
+show #1 models
+
+# ---------------------------------------------------------------
+# CASE 2 — BRISC jobs against 6R8F
+# 6R8F : A,C = BRCC36  B,D = Abraxas 2  E,G = BRCC45  K,L = SHMT2
+# model: A,B = BRCC36  C,D = Abraxas 2  E,F = SHMT2   G,H = BRCC45
+# ---------------------------------------------------------------
+
+close all
+open 6r8f
+info chains
+
+# --- job 1, 1:1 heterodimer (model chains A, B) ---
+open <path>/fold_2026_12_30_08_47_model_0.cif
+hide #1,2 atoms; show #1,2 cartoons
+matchmaker #2/A to #1/A
+measure center #2/B                       # modelled Abraxas 2
+measure center #1/B                       # experimental, correct partner
+measure center #1/D                       # experimental, control
+contacts #2/B restrict #2/A
+contacts #1/B restrict #1/A
+
+# --- job 2, 2:2 dimer (model chains A,B = BRCC36; C,D = Abraxas 2) ---
+close #2
+open <path>/fold_brisc_01_brcc36_abraxas2_model_0.cif
+hide #1,2 atoms; show #1,2 cartoons
+matchmaker #2/A to #1/A
+matchmaker #2/C to #1/B                   # Abraxas 2 fold only; re-anchor afterwards
+matchmaker #2/A to #1/A
+measure center #2/C
+measure center #1/B
+measure center #1/D
+
+# --- job 3, plus SHMT2 (model E,F) ---
+close #2
+open <path>/fold_brisc_03_with_shmt2_model_0.cif
+hide #1,2 atoms; show #1,2 cartoons
+matchmaker #2/A to #1/A
+measure center #2/C; measure center #1/B; measure center #1/D
+measure center #2/E; measure center #1/K; measure center #1/L
+contacts #2/E restrict #2/A
+contacts #2/E restrict #2/B
+contacts #2/E restrict #2/C
+contacts #2/E restrict #2/D
+contacts #1/K restrict #1/A
+contacts #1/K restrict #1/B
+contacts #1/K restrict #1/C
+contacts #1/K restrict #1/D
+
+# --- job 4, full assembly (model G,H = BRCC45) ---
+close #2
+open <path>/fold_brisc_04_full_model_0.cif
+hide #1,2 atoms; show #1,2 cartoons
+matchmaker #2/A to #1/A
+measure center #2/C; measure center #2/E; measure center #2/G
+measure center #1/E; measure center #1/G
+contacts #2/E restrict #2/A,B,C,D,G,H
+contacts #2/G restrict #2/A,B,C,D
+contacts #1/E restrict #1/A,B,C,D
+contacts #1/K restrict #1/A,B,C,D,E,G
+
+# ---------------------------------------------------------------
+# BRISC figures
+# Model regions below pLDDT 70 are hidden for legibility.
+# pLDDT is stored in the B-factor column, so the atom-level
+# attribute test @@bfactor is required; ::bfactor matches nothing.
+# ---------------------------------------------------------------
+
+# Fig 1 — dimer model on reference
+close #2
+open <path>/fold_brisc_01_brcc36_abraxas2_model_0.cif
+hide #1,2 atoms; show #1,2 cartoons
+matchmaker #2/A to #1/A
+hide #1/E,G,K,L cartoons
+color #1 dark gray
+color #2/A,B cornflowerblue
+color #2/C,D goldenrod
+set bgColor white; lighting soft; graphics silhouettes true
+hide #2@@bfactor<70 cartoons
+view
+save ~/Desktop/brisc_fig1_dimer.png width 2400 supersample 3
+
+# Fig 2 — experimental vs modelled SHMT2
+close #2
+open <path>/fold_brisc_04_full_model_0.cif
+hide #1,2 atoms; show #1,2 cartoons
+matchmaker #2/A to #1/A
+hide #2 cartoons; show #2/E,F cartoons
+hide #2@@bfactor<70 cartoons
+hide #1/E,G cartoons
+color #1/A,B,C,D gray(200)
+color #1/K,L forest green
+color #2/E,F crimson
+set bgColor white
+view
+save ~/Desktop/brisc_fig2_shmt2_misplaced.png width 2400 supersample 3
+
+# Fig 3 — full model coloured by pLDDT
+hide #1 models
+show #2 cartoons
+hide #2@@bfactor<50 cartoons
+color bfactor #2 palette alphafold
+view
+save ~/Desktop/brisc_fig3_plddt.png width 2400 supersample 3
+
+show #1 models
+save ~/Desktop/brisc_benchmark_session.cxs
